@@ -55,6 +55,7 @@ Hysteria2 只有 UDP,没有 TCP 回退。如果平台只映射了 TCP,
     HY_NODE_NAME            节点显示名
     HY_UDP_ECHO=1           只做 UDP 回声自检,不启动代理
     HY_DEBUG=1              打印面板访问日志
+    HY_WEB_PORT 设置后面板改绑 127.0.0.1:HY_WEB_PORT(双代理分诊用,不设则绑公网端口)
 
 依赖: 无。自签证书由 hysteria 自带的 `cert` 子命令生成,不需要 openssl。
       (hysteria cert 万一失败才会回退到系统 openssl;也可以直接用
@@ -472,7 +473,7 @@ def render_config(port: int, password: str, obfs_password: str | None) -> str:
     key_path = Path(os.environ.get("HY_KEY", "").strip() or KEY_FILE)
     lines = [
         "# 由 app.py(hysteria2 版)生成,重启会覆盖,请勿手工修改",
-        f"listen: :{port}",
+        f"listen: 0.0.0.0:{port}",
         "",
         "tls:",
         f"  cert: {yaml_str(str(cert_path))}",
@@ -1075,9 +1076,12 @@ class WebHandler(BaseHTTPRequestHandler):
 
 def start_web_server() -> ThreadingHTTPServer:
     FILE_DIR.mkdir(parents=True, exist_ok=True)
-    server = ThreadingHTTPServer(("0.0.0.0", PUBLIC_PORT), WebHandler)
+    web_port = int(os.environ.get("HY_WEB_PORT") or PUBLIC_PORT)
+    bind = "127.0.0.1" if os.environ.get("HY_WEB_PORT") else "0.0.0.0"
+    server = ThreadingHTTPServer((bind, web_port), WebHandler)
     thread = threading.Thread(target=server.serve_forever, name="mybox-web", daemon=True)
     thread.start()
+    log(f"web panel listening on tcp/{bind}:{web_port}")
     return server
 
 
