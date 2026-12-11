@@ -16,7 +16,7 @@ KataBump 双代理共存常驻启动器: Hysteria2 (UDP) + VLESS+REALITY (TCP) +
 
 部署 (KataBump 容器):
   1. app_hysteria2.py 放到容器根目录并改名为 app.py (或用 DUAL_APP_PY 指定路径),
-     且需要两处修复 (见 scripts/README.md「双代理部署」):
+     仓库版已包含两处关键修复 (旧版需手动补, 见 scripts/README.md「双代理部署」):
        a. hysteria 配置 listen 改为 0.0.0.0:{port}
           (原版 :{port} 是 Go 双栈 [::], KataBump 的 NAT 转发 IPv4 UDP 收不到)
        b. start_web_server 支持 HY_WEB_PORT 环境变量把面板绑到 127.0.0.1 内部端口
