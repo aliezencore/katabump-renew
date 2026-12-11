@@ -75,7 +75,7 @@ Hysteria2 跑在 QUIC/UDP 上，没有 TLS 首字节可分诊，所以直接按�
 
 ### 双代理部署
 
-1. `app_hysteria2.py` 放到容器根目录改名为 `app.py`（或用 `DUAL_APP_PY` 指定路径），并做两处修复：
+1. `app_hysteria2.py` 放到容器根目录改名为 `app.py`（或用 `DUAL_APP_PY` 指定路径）。仓库版已包含两处关键修复（旧版或自备版需手动补）：
    - **hysteria 配置 listen 改为 `0.0.0.0:{port}`**。原版渲染的是 `listen: :{port}`，Go 会绑双栈 `[::]`，KataBump 的 NAT 转发的 IPv4 UDP 包送不到这个 socket，表现为服务端日志正常、客户端永远超时、debug 日志零握手。改成显式 IPv4 后即通（端口仍是动态的，不要写死数字）。
    - **`start_web_server` 支持 `HY_WEB_PORT`**：设置该变量时面板绑 `127.0.0.1:HY_WEB_PORT`（给分诊器腾公网 TCP），不设时行为与原版一致（绑公网端口）。参考实现：
 
